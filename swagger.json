@@ -1,0 +1,737 @@
+{
+    "swagger": "2.0",
+    "info": {
+      "title": "Interior Designer API",
+      "description": "API for Interior Designer Portfolio Management",
+      "version": "1.0.0"
+    },
+    "host": "localhost:8000",
+    "basePath": "/api",
+    "tags": [
+      {"name": "Auth", "description": "Authentication endpoints"},
+      {"name": "About", "description": "About section management"},
+      {"name": "Contacts", "description": "Contact information"},
+      {"name": "Portfolio", "description": "Portfolio items management"},
+      {"name": "Reviews", "description": "Client reviews"},
+      {"name": "Services", "description": "Services offered"}
+    ],
+    "schemes": ["http"],
+    "consumes": ["application/json", "multipart/form-data"],
+    "produces": ["application/json"],
+    "paths": {
+      "/login": {
+        "post": {
+          "tags": ["Auth"],
+          "summary": "User login",
+          "description": "Authenticate and receive JWT tokens",
+          "parameters": [
+            {
+              "name": "credentials",
+              "in": "body",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/LoginRequest"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Authentication successful",
+              "schema": {
+                "$ref": "#/definitions/AuthTokens"
+              }
+            },
+            "401": {"description": "Invalid credentials"}
+          }
+        }
+      },
+      "/refresh": {
+        "post": {
+          "tags": ["Auth"],
+          "summary": "Refresh access token",
+          "description": "Get new access token using refresh token",
+          "parameters": [
+            {
+              "name": "refreshToken",
+              "in": "body",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/RefreshRequest"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "New tokens issued",
+              "schema": {
+                "$ref": "#/definitions/AuthTokens"
+              }
+            },
+            "401": {"description": "Invalid or expired token"}
+          }
+        }
+      },
+      "/logout": {
+        "post": {
+          "tags": ["Auth"],
+          "summary": "User logout",
+          "description": "Invalidate refresh token",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "refreshToken",
+              "in": "body",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/RefreshRequest"
+              }
+            }
+          ],
+          "responses": {
+            "200": {"description": "Successfully logged out"},
+            "401": {"description": "Unauthorized"}
+          }
+        }
+      },
+      "/about": {
+        "get": {
+          "tags": ["About"],
+          "summary": "Get about information",
+          "description": "Retrieve about section content",
+          "responses": {
+            "200": {
+              "description": "About content",
+              "schema": {
+                "$ref": "#/definitions/About"
+              }
+            }
+          }
+        },
+        "post": {
+          "tags": ["About"],
+          "summary": "Update about section",
+          "description": "Create or update about information",
+          "security": [{"BearerAuth": []}],
+          "consumes": ["multipart/form-data"],
+          "parameters": [
+            {
+              "name": "image",
+              "in": "formData",
+              "type": "file",
+              "description": "About image"
+            },
+            {
+              "name": "descriptions",
+              "in": "formData",
+              "type": "string",
+              "description": "JSON array of descriptions",
+              "example": "[{\"lang\":\"en\",\"text\":\"English text\"},{\"lang\":\"ru\",\"text\":\"Текст на русском\"}]"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "About updated",
+              "schema": {
+                "$ref": "#/definitions/About"
+              }
+            }
+          }
+        },
+        "put": {
+          "tags": ["About"],
+          "summary": "Update about section",
+          "description": "Partial update of about information",
+          "security": [{"BearerAuth": []}],
+          "consumes": ["multipart/form-data"],
+          "parameters": [
+            {
+              "name": "image",
+              "in": "formData",
+              "type": "file",
+              "required": false,
+              "description": "New about image"
+            },
+            {
+              "name": "descriptions",
+              "in": "formData",
+              "type": "string",
+              "required": false,
+              "description": "Partial descriptions update"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "About updated",
+              "schema": {
+                "$ref": "#/definitions/About"
+              }
+            }
+          }
+        }
+      },
+      "/contacts": {
+        "get": {
+          "tags": ["Contacts"],
+          "summary": "Get contact information",
+          "responses": {
+            "200": {
+              "description": "Contact details",
+              "schema": {
+                "$ref": "#/definitions/Contacts"
+              }
+            }
+          }
+        },
+        "post": {
+          "tags": ["Contacts"],
+          "summary": "Update contacts",
+          "security": [{"BearerAuth": []}],
+          "consumes": ["multipart/form-data"],
+          "parameters": [
+            {
+              "name": "image",
+              "in": "formData",
+              "type": "file",
+              "required": true,
+              "description": "Contact image"
+            },
+            {
+              "name": "email",
+              "in": "formData",
+              "type": "string",
+              "required": true,
+              "description": "Contact email"
+            },
+            {
+              "name": "phone",
+              "in": "formData",
+              "type": "number",
+              "required": true,
+              "description": "Contact phone number"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Contacts updated",
+              "schema": {
+                "$ref": "#/definitions/Contacts"
+              }
+            }
+          }
+        },
+        "patch": {
+          "tags": ["Contacts"],
+          "summary": "Partial update contacts",
+          "security": [{"BearerAuth": []}],
+          "consumes": ["multipart/form-data"],
+          "parameters": [
+            {
+              "name": "image",
+              "in": "formData",
+              "type": "file",
+              "required": false,
+              "description": "New contact image"
+            },
+            {
+              "name": "email",
+              "in": "formData",
+              "type": "string",
+              "required": false,
+              "description": "New email"
+            },
+            {
+              "name": "phone",
+              "in": "formData",
+              "type": "number",
+              "required": false,
+              "description": "New phone number"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Contacts partially updated",
+              "schema": {
+                "$ref": "#/definitions/Contacts"
+              }
+            }
+          }
+        }
+      },
+      "/portfolio": {
+        "get": {
+          "tags": ["Portfolio"],
+          "summary": "Get all portfolio items",
+          "responses": {
+            "200": {
+              "description": "List of portfolio items",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/PortfolioItem"
+                }
+              }
+            }
+          }
+        },
+        "post": {
+          "tags": ["Portfolio"],
+          "summary": "Create portfolio item",
+          "security": [{"BearerAuth": []}],
+          "consumes": ["multipart/form-data"],
+          "parameters": [
+            {
+              "name": "category",
+              "in": "formData",
+              "type": "string",
+              "required": true
+            },
+            {
+              "name": "type",
+              "in": "formData",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "translations",
+              "in": "formData",
+              "type": "string",
+              "description": "JSON array of translations",
+              "example": "[{\"lang\":\"en\",\"title\":\"Title\",\"description\":\"Description\"}]"
+            },
+            {
+              "name": "images",
+              "in": "formData",
+              "type": "file",
+              "required": false,
+              "description": "Project images"
+            }
+          ],
+          "responses": {
+            "201": {
+              "description": "Portfolio item created",
+              "schema": {
+                "$ref": "#/definitions/PortfolioItem"
+              }
+            }
+          }
+        }
+      },
+      "/portfolio/{id}": {
+        "get": {
+          "tags": ["Portfolio"],
+          "summary": "Get portfolio item by ID",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Portfolio item details",
+              "schema": {
+                "$ref": "#/definitions/PortfolioItem"
+              }
+            }
+          }
+        },
+        "put": {
+          "tags": ["Portfolio"],
+          "summary": "Update portfolio item",
+          "security": [{"BearerAuth": []}],
+          "consumes": ["multipart/form-data"],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "category",
+              "in": "formData",
+              "type": "string",
+              "required": false
+            },
+            {
+              "name": "translations",
+              "in": "formData",
+              "type": "string",
+              "required": false
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Portfolio item updated",
+              "schema": {
+                "$ref": "#/definitions/PortfolioItem"
+              }
+            }
+          }
+        },
+        "delete": {
+          "tags": ["Portfolio"],
+          "summary": "Delete portfolio item",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "responses": {
+            "204": {"description": "Item deleted successfully"}
+          }
+        }
+      },
+      "/reviews": {
+        "get": {
+          "tags": ["Reviews"],
+          "summary": "Get all reviews",
+          "responses": {
+            "200": {
+              "description": "List of reviews",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Review"
+                }
+              }
+            }
+          }
+        },
+        "post": {
+          "tags": ["Reviews"],
+          "summary": "Create new review",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "review",
+              "in": "body",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/ReviewInput"
+              }
+            }
+          ],
+          "responses": {
+            "201": {
+              "description": "Review created",
+              "schema": {
+                "$ref": "#/definitions/Review"
+              }
+            }
+          }
+        }
+      },
+      "/reviews/{id}": {
+        "put": {
+          "tags": ["Reviews"],
+          "summary": "Update review",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "review",
+              "in": "body",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/ReviewInput"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Review updated",
+              "schema": {
+                "$ref": "#/definitions/Review"
+              }
+            }
+          }
+        },
+        "delete": {
+          "tags": ["Reviews"],
+          "summary": "Delete review",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "responses": {
+            "204": {"description": "Review deleted"}
+          }
+        }
+      },
+      "/services": {
+        "get": {
+          "tags": ["Services"],
+          "summary": "Get all services",
+          "responses": {
+            "200": {
+              "description": "List of services",
+              "schema": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/definitions/Service"
+                }
+              }
+            }
+          }
+        },
+        "post": {
+          "tags": ["Services"],
+          "summary": "Create new service",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "service",
+              "in": "body",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/ServiceInput"
+              }
+            }
+          ],
+          "responses": {
+            "201": {
+              "description": "Service created",
+              "schema": {
+                "$ref": "#/definitions/Service"
+              }
+            }
+          }
+        }
+      },
+      "/services/{id}": {
+        "put": {
+          "tags": ["Services"],
+          "summary": "Update service",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            },
+            {
+              "name": "service",
+              "in": "body",
+              "required": true,
+              "schema": {
+                "$ref": "#/definitions/ServiceInput"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Service updated",
+              "schema": {
+                "$ref": "#/definitions/Service"
+              }
+            }
+          }
+        },
+        "delete": {
+          "tags": ["Services"],
+          "summary": "Delete service",
+          "security": [{"BearerAuth": []}],
+          "parameters": [
+            {
+              "name": "id",
+              "in": "path",
+              "required": true,
+              "type": "string"
+            }
+          ],
+          "responses": {
+            "204": {"description": "Service deleted"}
+          }
+        }
+      }
+    },
+    "definitions": {
+      "LoginRequest": {
+        "type": "object",
+        "properties": {
+          "username": {"type": "string", "example": "admin"},
+          "password": {"type": "string", "example": "password123"}
+        }
+      },
+      "AuthTokens": {
+        "type": "object",
+        "properties": {
+          "accessToken": {"type": "string"}
+        }
+      },
+      "RefreshRequest": {
+        "type": "object",
+        "properties": {
+          "refreshToken": {"type": "string"}
+        }
+      },
+      "About": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "object",
+            "properties": {
+              "src": {"type": "string"},
+              "_id": {"type": "string"}
+            }
+          },
+          "description": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Description"
+            }
+          }
+        }
+      },
+      "Description": {
+        "type": "object",
+        "properties": {
+          "lang": {"type": "string", "enum": ["en", "ru"]},
+          "text": {"type": "string"}
+        }
+      },
+      "Contacts": {
+        "type": "object",
+        "properties": {
+          "image": {
+            "type": "object",
+            "properties": {
+              "src": {"type": "string"},
+              "_id": {"type": "string"}
+            }
+          },
+          "email": {"type": "string"},
+          "phone": {"type": "number"}
+        }
+      },
+      "PortfolioItem": {
+        "type": "object",
+        "properties": {
+          "category": {"type": "string"},
+          "type": {"type": "string"},
+          "translations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/PortfolioTranslation"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Image"
+            }
+          },
+          "beforeAfterImages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/BeforeAfterImages"
+            }
+          }
+        }
+      },
+      "PortfolioTranslation": {
+        "type": "object",
+        "properties": {
+          "lang": {"type": "string", "enum": ["en", "ru"]},
+          "title": {"type": "string"},
+          "description": {"type": "string"}
+        }
+      },
+      "Image": {
+        "type": "object",
+        "properties": {
+          "src": {"type": "string"},
+          "_id": {"type": "string"}
+        }
+      },
+      "BeforeAfterImages": {
+        "type": "object",
+        "properties": {
+          "before": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Image"
+            }
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "$ref": "#/definitions/Image"
+            }
+          }
+        }
+      },
+      "Review": {
+        "type": "object",
+        "properties": {
+          "text": {"type": "string"},
+          "username": {"type": "string"},
+          "lang": {"type": "string", "enum": ["en", "ru"]}
+        }
+      },
+      "ReviewInput": {
+        "type": "object",
+        "required": ["text", "username", "lang"],
+        "properties": {
+          "text": {"type": "string"},
+          "username": {"type": "string"},
+          "lang": {"type": "string", "enum": ["en", "ru"]}
+        }
+      },
+      "Service": {
+        "type": "object",
+        "properties": {
+          "title": {"type": "string"},
+          "price": {"type": "string"},
+          "content": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "lang": {"type": "string", "enum": ["en", "ru"]}
+        }
+      },
+      "ServiceInput": {
+        "type": "object",
+        "required": ["title", "price", "content", "lang"],
+        "properties": {
+          "title": {"type": "string"},
+          "price": {"type": "string"},
+          "content": {
+            "type": "array",
+            "items": {"type": "string"}
+          },
+          "lang": {"type": "string", "enum": ["en", "ru"]}
+        }
+      }
+    },
+    "securityDefinitions": {
+      "BearerAuth": {
+        "type": "apiKey",
+        "name": "Authorization",
+        "in": "header",
+        "description": "JWT authorization header using the Bearer scheme"
+      }
+    },
+    "security": [
+      {"BearerAuth": []}
+    ]
+  }
