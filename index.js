@@ -23,6 +23,8 @@ const allowedOrigins = [
     "https://designer-olesya-martin.netlify.app",
     "http://localhost:3000",
     "http://localhost:8000",
+    "https://designer-olesya-martin.netlify.app/auth",
+    "https://designer-olesya-martin.netlify.app/admin"
 ];
 
 const corsOptions = {
