@@ -1,2 +1,8 @@
 /node_modules
 .env
+
+# Ignore uploaded and temporary files, keep folders
+temp/*
+!temp/.gitkeep
+uploads/*
+!uploads/.gitkeep
